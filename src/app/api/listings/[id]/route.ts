@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { listings, users } from "@/db/schema";
-import { eq, and } from "drizzle-orm";
+import { listings, users, ratings } from "@/db/schema";
+import { eq, and, sql } from "drizzle-orm";
 import { getSession } from "@/lib/auth";
 
 // GET /api/listings/[id] — Get a single listing
@@ -41,6 +41,7 @@ export async function GET(
         sellerName: users.name,
         sellerEmail: users.email,
         universityName: users.universityName,
+        sellerRating: sql<number>`(SELECT round(avg(rating), 1)::float FROM ratings WHERE seller_id = ${listings.sellerId})`,
       })
       .from(listings)
       .innerJoin(users, eq(listings.sellerId, users.id))

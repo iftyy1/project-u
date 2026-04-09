@@ -26,6 +26,7 @@ interface ListingDetail {
   sellerName: string;
   sellerEmail: string;
   universityName: string;
+  sellerRating?: number | null;
 }
 
 export default function ListingDetailPage({
@@ -152,9 +153,22 @@ export default function ListingDetailPage({
         <div className="flex items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">{listing.name}</h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              by {listing.sellerName}
-            </p>
+            <div className="text-sm text-muted-foreground mt-1 flex items-center gap-1">
+              <span>
+                by{" "}
+                <Link
+                  href={`/seller/${listing.sellerId}`}
+                  className="font-medium hover:text-orange-600 hover:underline transition-colors"
+                >
+                  {listing.sellerName}
+                </Link>
+              </span>
+              {listing.sellerRating ? (
+                <span className="text-amber-500 font-medium ml-1 flex items-center text-xs">
+                  ★ {listing.sellerRating}
+                </span>
+              ) : null}
+            </div>
           </div>
           <div className="text-2xl font-bold text-orange-600 dark:text-orange-400 shrink-0">
             ৳{listing.price}

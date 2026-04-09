@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { orders, listings, users, payments } from "@/db/schema";
+import { orders, listings, users, payments, ratings } from "@/db/schema";
 import { eq, and } from "drizzle-orm";
 import { getSession } from "@/lib/auth";
 
@@ -60,9 +60,16 @@ export async function GET(
       .from(payments)
       .where(eq(payments.orderId, orderId));
 
+    // Get rating info
+    const ratingResults = await db
+      .select()
+      .from(ratings)
+      .where(eq(ratings.orderId, orderId));
+
     return NextResponse.json({
       order,
       payment: paymentResults[0] || null,
+      rating: ratingResults[0] || null,
     });
   } catch (error) {
     console.error("Get order error:", error);

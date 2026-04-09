@@ -8,7 +8,7 @@ const PUBLIC_ROUTES = ["/", "/sign-in", "/sign-up"];
 
 function isPublicRoute(pathname: string): boolean {
   return PUBLIC_ROUTES.some(
-    (route) => pathname === route || pathname.startsWith("/api/auth/")
+    (route) => pathname === route || pathname.startsWith("/api/auth/") || pathname.startsWith("/api/uploadthing")
   );
 }
 

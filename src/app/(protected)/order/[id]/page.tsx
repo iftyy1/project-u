@@ -5,6 +5,8 @@ import { useAuth } from "@/lib/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PaymentForm } from "@/components/payment-form";
+import { ReviewForm } from "@/components/review-form";
+import { RatingStars } from "@/components/rating-stars";
 import { getStatusConfig } from "@/components/order-card";
 import Link from "next/link";
 
@@ -34,6 +36,13 @@ interface PaymentDetail {
   createdAt: string;
 }
 
+interface RatingDetail {
+  id: number;
+  rating: number;
+  review: string | null;
+  createdAt: string;
+}
+
 export default function OrderDetailPage({
   params,
 }: {
@@ -43,6 +52,7 @@ export default function OrderDetailPage({
   const { user, mode } = useAuth();
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [payment, setPayment] = useState<PaymentDetail | null>(null);
+  const [rating, setRating] = useState<RatingDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
@@ -54,6 +64,7 @@ export default function OrderDetailPage({
         const data = await res.json();
         setOrder(data.order);
         setPayment(data.payment);
+        setRating(data.rating);
       } else {
         const data = await res.json();
         setError(data.error || "Failed to load order");
@@ -312,6 +323,32 @@ export default function OrderDetailPage({
                 {isUpdating ? "..." : action.label}
               </Button>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* Reviews (Buyer logic) */}
+      {isBuyer && order.status === "completed" && !rating && (
+        <ReviewForm
+          orderId={order.id}
+          sellerName={order.sellerName}
+          onSuccess={fetchOrder}
+        />
+      )}
+
+      {/* Display Rating (if submitted) */}
+      {rating && (
+        <div className="rounded-xl border bg-card p-4 space-y-3">
+          <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">
+            Review Submitted
+          </h2>
+          <div className="space-y-2">
+            <RatingStars value={rating.rating} />
+            {rating.review && (
+              <p className="text-sm text-muted-foreground italic bg-muted/50 p-3 rounded-lg border">
+                &quot;{rating.review}&quot;
+              </p>
+            )}
           </div>
         </div>
       )}

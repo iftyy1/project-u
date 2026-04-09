@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/db";
-import { listings, users } from "@/db/schema";
-import { eq, and, desc } from "drizzle-orm";
+import { listings, users, ratings } from "@/db/schema";
+import { eq, and, desc, sql, ilike } from "drizzle-orm";
 import { getSession } from "@/lib/auth";
 
 const createListingSchema = z.object({
@@ -29,6 +29,22 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const universityName = searchParams.get("university") || session.universityName;
+    const search = searchParams.get("search");
+    const zone = searchParams.get("zone");
+
+    // Start with base conditions
+    const conditions = [
+      eq(users.universityName, universityName),
+      eq(listings.isActive, true)
+    ];
+
+    if (search) {
+      conditions.push(ilike(listings.name, `%${search}%`));
+    }
+    
+    if (zone && zone !== "All") {
+      conditions.push(eq(listings.campusZone, zone));
+    }
 
     // Get all active listings from the same university
     const results = await db
@@ -50,15 +66,11 @@ export async function GET(request: Request) {
         sellerId: listings.sellerId,
         sellerName: users.name,
         sellerEmail: users.email,
+        sellerRating: sql<number>`(SELECT round(avg(rating), 1)::float FROM ratings WHERE seller_id = ${listings.sellerId})`,
       })
       .from(listings)
       .innerJoin(users, eq(listings.sellerId, users.id))
-      .where(
-        and(
-          eq(users.universityName, universityName),
-          eq(listings.isActive, true)
-        )
-      )
+      .where(and(...conditions))
       .orderBy(desc(listings.createdAt));
 
     return NextResponse.json({ listings: results });

@@ -5,7 +5,23 @@ import { useAuth } from "@/lib/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ListingCard, type ListingCardData } from "@/components/listing-card";
+import { Input } from "@/components/ui/input";
+import { Search } from "lucide-react";
 import Link from "next/link";
+
+const CAMPUS_ZONES = [
+  "All",
+  "Main Cafeteria",
+  "Library Area",
+  "Student Center",
+  "Engineering Building",
+  "Business Building",
+  "Science Block",
+  "Arts Faculty",
+  "Main Gate",
+  "Dormitory Area",
+  "Sports Complex",
+];
 
 export default function FeedPage() {
   const { user, mode } = useAuth();
@@ -47,11 +63,26 @@ export default function FeedPage() {
 function BuyerFeed() {
   const [listings, setListings] = useState<ListingCardData[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeZone, setActiveZone] = useState("All");
+
+  // Debounced search term
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 500);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   useEffect(() => {
     async function fetchListings() {
+      setIsLoading(true);
       try {
-        const res = await fetch("/api/listings");
+        const params = new URLSearchParams();
+        if (debouncedSearch) params.append("search", debouncedSearch);
+        if (activeZone !== "All") params.append("zone", activeZone);
+
+        const res = await fetch(`/api/listings?${params.toString()}`);
         if (res.ok) {
           const data = await res.json();
           setListings(data.listings);
@@ -63,7 +94,7 @@ function BuyerFeed() {
       }
     }
     fetchListings();
-  }, []);
+  }, [debouncedSearch, activeZone]);
 
   return (
     <div className="space-y-4">
@@ -81,6 +112,35 @@ function BuyerFeed() {
           description="Track your orders"
           href="/orders"
         />
+      </div>
+
+      {/* Search & Filters */}
+      <div className="space-y-3 sticky top-[72px] z-10 bg-background/95 backdrop-blur py-2 border-b">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search for biryani, burgers..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="pl-9 bg-background"
+          />
+        </div>
+        <div className="flex overflow-x-auto pb-2 gap-2 snap-x scrollbar-hide">
+          {CAMPUS_ZONES.map((zone) => (
+            <Badge
+              key={zone}
+              variant={activeZone === zone ? "default" : "secondary"}
+              className={`snap-start whitespace-nowrap cursor-pointer transition-colors ${
+                activeZone === zone 
+                  ? "bg-orange-500 hover:bg-orange-600 text-white" 
+                  : "hover:bg-orange-500/10 hover:text-orange-600"
+              }`}
+              onClick={() => setActiveZone(zone)}
+            >
+              {zone}
+            </Badge>
+          ))}
+        </div>
       </div>
 
       {/* Listings */}

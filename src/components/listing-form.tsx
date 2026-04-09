@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
+import { UploadDropzone } from "@/lib/uploadthing";
 
 const CAMPUS_ZONES = [
   "Main Cafeteria",
@@ -49,10 +50,8 @@ interface ListingFormProps {
 export function ListingForm({ onSuccess, onCancel }: ListingFormProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [showNutrition, setShowNutrition] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
     name: "",
@@ -81,20 +80,7 @@ export function ListingForm({ onSuccess, onCancel }: ListingFormProps) {
     }));
   }
 
-  function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError("Image must be less than 5MB");
-      return;
-    }
-
-    setImageFile(file);
-    const reader = new FileReader();
-    reader.onloadend = () => setImagePreview(reader.result as string);
-    reader.readAsDataURL(file);
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -102,23 +88,6 @@ export function ListingForm({ onSuccess, onCancel }: ListingFormProps) {
     setError("");
 
     try {
-      // Upload image first (if any)
-      let imageUrl: string | null = null;
-      if (imageFile) {
-        const formData = new FormData();
-        formData.append("file", imageFile);
-        const uploadRes = await fetch("/api/upload", {
-          method: "POST",
-          body: formData,
-        });
-        if (!uploadRes.ok) {
-          const uploadErr = await uploadRes.json();
-          throw new Error(uploadErr.error || "Image upload failed");
-        }
-        const uploadData = await uploadRes.json();
-        imageUrl = uploadData.imageUrl;
-      }
-
       // Create listing
       const res = await fetch("/api/listings", {
         method: "POST",
@@ -166,34 +135,37 @@ export function ListingForm({ onSuccess, onCancel }: ListingFormProps) {
 
       {/* Image Upload */}
       <div className="space-y-2">
-        <Label>Photo</Label>
-        <div
-          onClick={() => fileInputRef.current?.click()}
-          className="relative w-full h-48 rounded-xl border-2 border-dashed border-muted-foreground/25 hover:border-emerald-400 transition-colors cursor-pointer overflow-hidden flex items-center justify-center bg-muted/30"
-        >
-          {imagePreview ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={imagePreview}
-              alt="Preview"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <div className="text-center space-y-2">
-              <span className="text-3xl">📸</span>
-              <p className="text-sm text-muted-foreground">
-                Tap to add a photo
-              </p>
-            </div>
-          )}
-        </div>
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept="image/jpeg,image/png,image/webp,image/gif"
-          onChange={handleImageChange}
-          className="hidden"
-        />
+        <Label>Photo (Optional)</Label>
+        {imageUrl ? (
+          <div className="relative w-full h-48 rounded-xl border border-muted overflow-hidden">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={imageUrl} alt="Uploaded food" className="w-full h-full object-cover" />
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              className="absolute top-2 right-2"
+              onClick={() => setImageUrl(null)}
+            >
+              Remove
+            </Button>
+          </div>
+        ) : (
+          <UploadDropzone
+            endpoint="imageUploader"
+            onClientUploadComplete={(res) => {
+              // Do something with the response
+              if (res && res.length > 0) {
+                setImageUrl(res[0].url);
+              }
+            }}
+            onUploadError={(error: Error) => {
+              // Do something with the error.
+              setError(`Upload failed: ${error.message}`);
+            }}
+            className="ut-button:bg-emerald-500 ut-button:ut-readying:bg-emerald-500/50 ut-label:text-emerald-500 hover:border-emerald-400 border-dashed"
+          />
+        )}
       </div>
 
       {/* Name */}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { RatingStars } from "@/components/rating-stars";
 
 export interface ListingCardData {
   id: number;
@@ -20,6 +21,7 @@ export interface ListingCardData {
   createdAt: string;
   sellerId: number;
   sellerName: string;
+  sellerRating?: number | null;
 }
 
 interface ListingCardProps {
@@ -104,9 +106,22 @@ export function ListingCard({
         {/* Seller + Actions */}
         <div className="flex items-center justify-between pt-1">
           {showSeller && (
-            <p className="text-xs text-muted-foreground">
-              by <span className="font-medium">{listing.sellerName}</span>
-            </p>
+            <div className="text-xs text-muted-foreground flex items-center gap-1">
+              <span>
+                by{" "}
+                <Link
+                  href={`/seller/${listing.sellerId}`}
+                  className="font-medium hover:text-emerald-600 hover:underline transition-colors"
+                >
+                  {listing.sellerName}
+                </Link>
+              </span>
+              {listing.sellerRating ? (
+                <div className="flex items-center text-[10px] text-amber-500 font-medium ml-1">
+                  ★ {listing.sellerRating}
+                </div>
+              ) : null}
+            </div>
           )}
           {actionSlot && <div>{actionSlot}</div>}
         </div>

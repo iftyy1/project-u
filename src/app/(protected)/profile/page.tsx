@@ -14,12 +14,22 @@ export default function ProfilePage() {
   const [bkashNumber, setBkashNumber] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateMessage, setUpdateMessage] = useState("");
+  const [stats, setStats] = useState<any>(null);
 
   useEffect(() => {
     if (user?.bkashNumber) {
       setBkashNumber(user.bkashNumber);
     }
   }, [user]);
+
+  useEffect(() => {
+    if (mode === "seller") {
+      fetch("/api/seller/stats")
+        .then((res) => res.json())
+        .then((data) => setStats(data))
+        .catch(console.error);
+    }
+  }, [mode]);
 
   async function handleUpdateBkash(e: React.FormEvent) {
     e.preventDefault();
@@ -151,25 +161,27 @@ export default function ProfilePage() {
       <Separator />
 
       {/* Stats */}
-      <div className="space-y-4">
-        <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">
-          Activity
-        </h2>
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-xl border bg-card p-3 text-center">
-            <p className="text-xl font-bold">0</p>
-            <p className="text-[10px] text-muted-foreground">Orders</p>
-          </div>
-          <div className="rounded-xl border bg-card p-3 text-center">
-            <p className="text-xl font-bold">0</p>
-            <p className="text-[10px] text-muted-foreground">Listings</p>
-          </div>
-          <div className="rounded-xl border bg-card p-3 text-center">
-            <p className="text-xl font-bold">—</p>
-            <p className="text-[10px] text-muted-foreground">Rating</p>
+      {mode === "seller" && (
+        <div className="space-y-4">
+          <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">
+            Seller Activity
+          </h2>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-xl border bg-card p-3 text-center">
+              <p className="text-xl font-bold">{stats?.completedOrders || 0}</p>
+              <p className="text-[10px] text-muted-foreground">Orders</p>
+            </div>
+            <div className="rounded-xl border bg-card p-3 text-center">
+              <p className="text-xl font-bold">{stats?.activeListings || 0}</p>
+              <p className="text-[10px] text-muted-foreground">Listings</p>
+            </div>
+            <div className="rounded-xl border bg-card p-3 text-center">
+              <p className="text-xl font-bold">{stats?.averageRating || "—"}</p>
+              <p className="text-[10px] text-muted-foreground">Rating</p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       <Separator />
 

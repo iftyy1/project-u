@@ -1,9 +1,39 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { RatingStars } from "@/components/rating-stars";
+
+interface DashboardStats {
+  activeListings: number;
+  pendingOrders: number;
+  completedOrders: number;
+  totalRevenue: number;
+  averageRating: number | null;
+  ratingCount: number;
+}
 
 export default function SellerDashboardPage() {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchStats() {
+      try {
+        const res = await fetch("/api/seller/stats");
+        if (res.ok) {
+          const data = await res.json();
+          setStats(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch stats", error);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+    fetchStats();
+  }, []);
   return (
     <div className="space-y-6">
       {/* Page Header */}
@@ -15,36 +45,61 @@ export default function SellerDashboardPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-2 gap-3">
-        <DashboardStat
-          label="Active Listings"
-          value="0"
-          icon="🍽️"
-          color="from-orange-500/10 to-amber-500/10"
-          textColor="text-orange-600"
-        />
-        <DashboardStat
-          label="Pending Orders"
-          value="0"
-          icon="⏳"
-          color="from-blue-500/10 to-cyan-500/10"
-          textColor="text-blue-600"
-        />
-        <DashboardStat
-          label="Completed"
-          value="0"
-          icon="✅"
-          color="from-emerald-500/10 to-green-500/10"
-          textColor="text-emerald-600"
-        />
-        <DashboardStat
-          label="Revenue"
-          value="৳0"
-          icon="💰"
-          color="from-purple-500/10 to-pink-500/10"
-          textColor="text-purple-600"
-        />
-      </div>
+      {isLoading ? (
+        <div className="grid grid-cols-2 gap-3 animate-pulse">
+          <div className="h-24 rounded-xl bg-muted" />
+          <div className="h-24 rounded-xl bg-muted" />
+          <div className="h-24 rounded-xl bg-muted" />
+          <div className="h-24 rounded-xl bg-muted" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          <DashboardStat
+            label="Active Listings"
+            value={(stats?.activeListings || 0).toString()}
+            icon="🍽️"
+            color="from-orange-500/10 to-amber-500/10"
+            textColor="text-orange-600"
+          />
+          <DashboardStat
+            label="Pending Orders"
+            value={(stats?.pendingOrders || 0).toString()}
+            icon="⏳"
+            color="from-blue-500/10 to-cyan-500/10"
+            textColor="text-blue-600"
+          />
+          <DashboardStat
+            label="Completed"
+            value={(stats?.completedOrders || 0).toString()}
+            icon="✅"
+            color="from-emerald-500/10 to-green-500/10"
+            textColor="text-emerald-600"
+          />
+          <DashboardStat
+            label="Revenue"
+            value={`৳${stats?.totalRevenue || 0}`}
+            icon="💰"
+            color="from-purple-500/10 to-pink-500/10"
+            textColor="text-purple-600"
+          />
+        </div>
+      )}
+
+      {/* Ratings Snapshot */}
+      {!isLoading && (
+        <div className="rounded-xl border bg-card p-4 flex items-center justify-between">
+          <div>
+            <h3 className="font-semibold text-lg">Your Rating</h3>
+            <p className="text-sm text-muted-foreground">{stats?.ratingCount || 0} reviews</p>
+          </div>
+          <div className="text-right flex flex-col items-end">
+            <div className="flex items-center gap-2">
+               <span className="font-bold text-xl">{stats?.averageRating ? stats.averageRating : "-"}</span>
+               <RatingStars value={stats?.averageRating || 0} />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Quick Actions */}
       <div className="space-y-3">
