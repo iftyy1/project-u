@@ -4,10 +4,10 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { LogOut } from "lucide-react";
 
 export default function ProfilePage() {
   const { user, mode, signOut } = useAuth();
@@ -72,35 +72,25 @@ export default function ProfilePage() {
     : "";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Profile Header */}
-      <div className="flex flex-col items-center text-center space-y-3 pt-4">
-        <Avatar className="h-20 w-20 border-4 border-orange-200 dark:border-orange-800">
-          <AvatarFallback className="bg-gradient-to-br from-orange-100 to-amber-100 dark:from-orange-900 dark:to-amber-900 text-orange-700 dark:text-orange-300 text-xl font-bold">
+      <div className="flex flex-col items-center space-y-3 pt-4 text-center">
+        <Avatar className="h-20 w-20 border-4 border-sky-200">
+          <AvatarFallback className="bg-gradient-to-br from-sky-100 to-cyan-100 text-xl font-bold text-sky-700">
             {initials}
           </AvatarFallback>
         </Avatar>
         <div>
-          <h1 className="text-xl font-bold">{user?.name}</h1>
+          <h1 className="font-heading text-2xl text-slate-900">{user?.name}</h1>
           <p className="text-sm text-muted-foreground">{user?.email}</p>
         </div>
-        <div className="flex gap-2">
-          <Badge
-            variant="secondary"
-            className="bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300"
-          >
-            🏫 {user?.universityName}
-          </Badge>
-          <Badge
-            variant="secondary"
-            className={
-              mode === "buyer"
-                ? "bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300"
-                : "bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300"
-            }
-          >
-            {mode === "buyer" ? "🛒 Buyer" : "👨‍🍳 Seller"}
-          </Badge>
+        <div className="grid w-full max-w-lg gap-2 sm:grid-cols-2">
+          <div className="rounded-lg border border-sky-100 bg-white/80 px-3 py-2 text-sm text-slate-700">
+            {user?.universityName}
+          </div>
+          <div className="rounded-lg border border-sky-100 bg-white/80 px-3 py-2 text-sm text-slate-700">
+            {mode === "buyer" ? "Buyer mode" : "Seller mode"}
+          </div>
         </div>
       </div>
 
@@ -135,7 +125,7 @@ export default function ProfilePage() {
             <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">
               Payment Settings
             </h2>
-            <form onSubmit={handleUpdateBkash} className="space-y-3 rounded-xl border bg-card p-4">
+            <form onSubmit={handleUpdateBkash} className="space-y-3 rounded-xl border border-sky-100 bg-white/85 p-4">
               <div className="space-y-2">
                 <Label htmlFor="bkash">bKash Number (For receiving payments)</Label>
                 <Input
@@ -150,7 +140,7 @@ export default function ProfilePage() {
                   {updateMessage}
                 </p>
               )}
-              <Button type="submit" disabled={isUpdating} className="w-full bg-pink-600 hover:bg-pink-700 text-white">
+              <Button type="submit" disabled={isUpdating} className="w-full bg-gradient-to-r from-sky-500 to-cyan-500 text-white hover:from-sky-600 hover:to-cyan-600">
                 {isUpdating ? "Saving..." : "Save bKash Number"}
               </Button>
             </form>
@@ -167,15 +157,15 @@ export default function ProfilePage() {
             Seller Activity
           </h2>
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl border bg-card p-3 text-center">
+            <div className="rounded-xl border border-sky-100 bg-white/85 p-3 text-center">
               <p className="text-xl font-bold">{stats?.completedOrders || 0}</p>
               <p className="text-[10px] text-muted-foreground">Orders</p>
             </div>
-            <div className="rounded-xl border bg-card p-3 text-center">
+            <div className="rounded-xl border border-sky-100 bg-white/85 p-3 text-center">
               <p className="text-xl font-bold">{stats?.activeListings || 0}</p>
               <p className="text-[10px] text-muted-foreground">Listings</p>
             </div>
-            <div className="rounded-xl border bg-card p-3 text-center">
+            <div className="rounded-xl border border-sky-100 bg-white/85 p-3 text-center">
               <p className="text-xl font-bold">{stats?.averageRating || "—"}</p>
               <p className="text-[10px] text-muted-foreground">Rating</p>
             </div>
@@ -190,9 +180,10 @@ export default function ProfilePage() {
         <Button
           variant="outline"
           onClick={signOut}
-          className="w-full text-red-600 dark:text-red-400 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20"
+          className="w-full text-red-600 hover:bg-red-50 hover:text-red-700"
         >
-          🚪 Sign Out
+          <LogOut className="mr-2 h-4 w-4" />
+          Sign Out
         </Button>
       </div>
     </div>

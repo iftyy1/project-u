@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth-context";
+import { LogIn } from "lucide-react";
 
 function SignInForm() {
   const router = useRouter();
@@ -64,13 +65,13 @@ function SignInForm() {
   }
 
   return (
-    <Card className="w-full max-w-md relative z-10 shadow-xl border-0 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl">
+    <Card className="relative z-10 w-full max-w-md border-sky-100/80 bg-white/90 shadow-xl backdrop-blur-xl">
       <CardHeader className="space-y-1 text-center">
-        <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white text-xl font-bold shadow-lg shadow-orange-500/25">
-          🍽️
+        <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-cyan-500 text-white shadow-lg shadow-sky-500/25">
+          <LogIn className="h-5 w-5" />
         </div>
-        <CardTitle className="text-2xl font-bold tracking-tight">
-          Welcome Back
+        <CardTitle className="font-heading text-3xl tracking-tight text-slate-900">
+          Welcome back
         </CardTitle>
         <CardDescription>
           Sign in to your CampusEats account
@@ -81,7 +82,7 @@ function SignInForm() {
         <CardContent className="space-y-4">
           {/* Error */}
           {error && (
-            <div className="rounded-lg bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800 p-3 text-sm text-red-600 dark:text-red-400 animate-in fade-in slide-in-from-top-1">
+            <div className="animate-in fade-in slide-in-from-top-1 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
               {error}
             </div>
           )}
@@ -118,7 +119,7 @@ function SignInForm() {
         <CardFooter className="flex flex-col space-y-4">
           <Button
             type="submit"
-            className="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-lg shadow-orange-500/25 transition-all duration-200"
+            className="w-full bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-lg shadow-sky-500/25 transition-all duration-200 hover:from-sky-600 hover:to-cyan-600"
             disabled={isLoading}
           >
             {isLoading ? (
@@ -134,7 +135,7 @@ function SignInForm() {
             Don&apos;t have an account?{" "}
             <Link
               href="/sign-up"
-              className="text-orange-600 dark:text-orange-400 hover:underline font-medium"
+              className="font-medium text-sky-700 hover:underline"
             >
               Sign up
             </Link>
@@ -147,16 +148,16 @@ function SignInForm() {
 
 export default function SignInPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-12 bg-gradient-to-br from-orange-50 via-white to-amber-50 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-sky-50 via-white to-cyan-50 px-4 py-12">
       {/* Background decorative elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-orange-200/30 dark:bg-orange-900/10 rounded-full blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-amber-200/30 dark:bg-amber-900/10 rounded-full blur-3xl" />
+        <div className="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-sky-200/30 blur-3xl" />
+        <div className="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-cyan-200/30 blur-3xl" />
       </div>
 
       <Suspense fallback={
-        <div className="w-full max-w-md h-96 relative z-10 shadow-xl border-0 bg-white/80 dark:bg-neutral-900/80 backdrop-blur-xl rounded-xl flex items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
+        <div className="relative z-10 flex h-96 w-full max-w-md items-center justify-center rounded-xl border border-sky-100/80 bg-white/90 shadow-xl backdrop-blur-xl">
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
         </div>
       }>
         <SignInForm />

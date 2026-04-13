@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Badge } from "@/components/ui/badge";
 import { OrderCard, type OrderCardData } from "@/components/order-card";
+import { ClipboardList } from "lucide-react";
 
 type OrderFilter = "all" | "active" | "completed" | "rejected";
 
@@ -61,10 +61,10 @@ export default function BuyerOrdersPage() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-2xl font-bold">My Orders</h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        <h1 className="font-heading text-3xl text-slate-900">My Orders</h1>
+        <p className="mt-1 text-sm text-slate-600">
           Track your food orders
         </p>
       </div>
@@ -72,29 +72,30 @@ export default function BuyerOrdersPage() {
       {/* Filters */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         {FILTERS.map((f) => (
-          <Badge
+          <button
             key={f.key}
-            variant={filter === f.key ? "default" : "secondary"}
             className={`cursor-pointer shrink-0 px-3 py-1.5 text-xs ${
               filter === f.key
-                ? "bg-orange-500 hover:bg-orange-600 text-white"
-                : "hover:bg-muted"
+                ? "rounded-full bg-sky-500 text-white hover:bg-sky-600"
+                : "rounded-full border border-slate-200 bg-white text-slate-600 hover:border-sky-200"
             }`}
             onClick={() => setFilter(f.key)}
           >
             {f.label}
-          </Badge>
+          </button>
         ))}
       </div>
 
       {/* Content */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 space-y-3">
-          <div className="text-5xl">📋</div>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-sky-200 bg-sky-50 text-sky-700">
+            <ClipboardList className="h-5 w-5" />
+          </div>
           <h3 className="font-semibold text-lg">No orders yet</h3>
           <p className="text-sm text-muted-foreground max-w-xs mx-auto">
             When you place an order, it will appear here so you can track its

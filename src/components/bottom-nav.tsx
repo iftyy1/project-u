@@ -1,41 +1,48 @@
 "use client";
 
+import type { ComponentType } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import {
+  House,
+  ClipboardList,
+  CircleUserRound,
+  LayoutDashboard,
+  Soup,
+  Package,
+} from "lucide-react";
 
 interface NavItem {
   href: string;
   label: string;
-  icon: string;
+  icon: ComponentType<{ className?: string }>;
 }
 
 const BUYER_NAV: NavItem[] = [
-  { href: "/feed", label: "Home", icon: "🏠" },
-  { href: "/orders", label: "Orders", icon: "📋" },
-  { href: "/profile", label: "Profile", icon: "👤" },
+  { href: "/feed", label: "Home", icon: House },
+  { href: "/orders", label: "Orders", icon: ClipboardList },
+  { href: "/profile", label: "Profile", icon: CircleUserRound },
 ];
 
 const SELLER_NAV: NavItem[] = [
-  { href: "/seller/dashboard", label: "Dashboard", icon: "📊" },
-  { href: "/seller/listings", label: "Listings", icon: "🍽️" },
-  { href: "/seller/orders", label: "Orders", icon: "📦" },
-  { href: "/profile", label: "Profile", icon: "👤" },
+  { href: "/seller/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/seller/listings", label: "Listings", icon: Soup },
+  { href: "/seller/orders", label: "Orders", icon: Package },
+  { href: "/profile", label: "Profile", icon: CircleUserRound },
 ];
 
 export function BottomNav() {
   const { mode } = useAuth();
   const pathname = usePathname();
   const navItems = mode === "buyer" ? BUYER_NAV : SELLER_NAV;
-  const activeColor =
-    mode === "buyer"
-      ? "text-orange-600 dark:text-orange-400"
-      : "text-emerald-600 dark:text-emerald-400";
+  const activeColor = "text-sky-700";
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-white/90 dark:bg-neutral-900/90 backdrop-blur-xl safe-area-bottom">
-      <div className="max-w-2xl mx-auto grid h-16" style={{ gridTemplateColumns: `repeat(${navItems.length}, 1fr)` }}>
+    <nav className="mobile-only fixed bottom-0 left-0 right-0 z-50 border-t border-sky-100 bg-white/90 backdrop-blur-xl safe-area-bottom">
+      <div className="mx-auto grid h-16 w-full max-w-6xl" style={{ gridTemplateColumns: `repeat(${navItems.length}, 1fr)` }}>
         {navItems.map((item) => {
+          const Icon = item.icon;
           const isActive =
             pathname === item.href ||
             (item.href !== "/feed" &&
@@ -52,9 +59,7 @@ export function BottomNav() {
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              <span className={`text-lg transition-transform duration-150 ${isActive ? "scale-110" : ""}`}>
-                {item.icon}
-              </span>
+              <Icon className={`h-5 w-5 transition-transform duration-150 ${isActive ? "scale-110" : ""}`} />
               <span className="text-[10px] font-medium">{item.label}</span>
             </Link>
           );

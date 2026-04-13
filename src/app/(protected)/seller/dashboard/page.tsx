@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { RatingStars } from "@/components/rating-stars";
+import { Plus, ClipboardList, ChartNoAxesColumn } from "lucide-react";
 
 interface DashboardStats {
   activeListings: number;
@@ -35,11 +36,11 @@ export default function SellerDashboardPage() {
     fetchStats();
   }, []);
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Page Header */}
       <div>
-        <h1 className="text-2xl font-bold">Seller Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        <h1 className="font-heading text-3xl text-slate-900">Seller Dashboard</h1>
+        <p className="mt-1 text-sm text-slate-600">
           Overview of your sales activity
         </p>
       </div>
@@ -53,32 +54,28 @@ export default function SellerDashboardPage() {
           <div className="h-24 rounded-xl bg-muted" />
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <DashboardStat
             label="Active Listings"
             value={(stats?.activeListings || 0).toString()}
-            icon="🍽️"
-            color="from-orange-500/10 to-amber-500/10"
-            textColor="text-orange-600"
+            color="from-sky-500/10 to-cyan-500/10"
+            textColor="text-sky-700"
           />
           <DashboardStat
             label="Pending Orders"
             value={(stats?.pendingOrders || 0).toString()}
-            icon="⏳"
             color="from-blue-500/10 to-cyan-500/10"
             textColor="text-blue-600"
           />
           <DashboardStat
             label="Completed"
             value={(stats?.completedOrders || 0).toString()}
-            icon="✅"
             color="from-emerald-500/10 to-green-500/10"
             textColor="text-emerald-600"
           />
           <DashboardStat
             label="Revenue"
             value={`৳${stats?.totalRevenue || 0}`}
-            icon="💰"
             color="from-purple-500/10 to-pink-500/10"
             textColor="text-purple-600"
           />
@@ -87,7 +84,7 @@ export default function SellerDashboardPage() {
 
       {/* Ratings Snapshot */}
       {!isLoading && (
-        <div className="rounded-xl border bg-card p-4 flex items-center justify-between">
+        <div className="flex items-center justify-between rounded-xl border border-sky-100 bg-white/85 p-4">
           <div>
             <h3 className="font-semibold text-lg">Your Rating</h3>
             <p className="text-sm text-muted-foreground">{stats?.ratingCount || 0} reviews</p>
@@ -106,13 +103,13 @@ export default function SellerDashboardPage() {
         <h2 className="font-semibold text-sm text-muted-foreground uppercase tracking-wider">
           Quick Actions
         </h2>
-        <div className="grid grid-cols-1 gap-2">
+        <div className="grid grid-cols-1 gap-2 lg:grid-cols-2">
           <Link href="/seller/listings">
             <Button
               variant="outline"
               className="w-full justify-start h-12 gap-3"
             >
-              <span className="text-lg">➕</span>
+              <Plus className="h-4 w-4 text-sky-600" />
               <div className="text-left">
                 <p className="font-medium text-sm">Create New Listing</p>
                 <p className="text-xs text-muted-foreground">
@@ -126,7 +123,7 @@ export default function SellerDashboardPage() {
               variant="outline"
               className="w-full justify-start h-12 gap-3"
             >
-              <span className="text-lg">📦</span>
+              <ClipboardList className="h-4 w-4 text-sky-600" />
               <div className="text-left">
                 <p className="font-medium text-sm">Manage Orders</p>
                 <p className="text-xs text-muted-foreground">
@@ -144,7 +141,9 @@ export default function SellerDashboardPage() {
           Recent Activity
         </h2>
         <div className="text-center py-8 space-y-2">
-          <div className="text-4xl">📊</div>
+          <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full border border-sky-200 bg-sky-50">
+            <ChartNoAxesColumn className="h-4 w-4 text-sky-700" />
+          </div>
           <p className="text-sm text-muted-foreground">
             No recent activity. Start by creating a listing!
           </p>
@@ -157,13 +156,11 @@ export default function SellerDashboardPage() {
 function DashboardStat({
   label,
   value,
-  icon,
   color,
   textColor,
 }: {
   label: string;
   value: string;
-  icon: string;
   color: string;
   textColor: string;
 }) {
@@ -171,9 +168,6 @@ function DashboardStat({
     <div
       className={`rounded-xl border bg-gradient-to-br ${color} p-4 space-y-2`}
     >
-      <div className="flex items-center justify-between">
-        <span className="text-xl">{icon}</span>
-      </div>
       <div>
         <p className={`text-2xl font-bold ${textColor}`}>{value}</p>
         <p className="text-xs text-muted-foreground">{label}</p>
