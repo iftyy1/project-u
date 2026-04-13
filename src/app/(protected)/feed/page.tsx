@@ -1,12 +1,11 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ComponentType } from "react";
 import { useAuth } from "@/lib/auth-context";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ListingCard, type ListingCardData } from "@/components/listing-card";
 import { Input } from "@/components/ui/input";
-import { Search } from "lucide-react";
+import { Search, Plus, ClipboardList, UtensilsCrossed, Store } from "lucide-react";
 import Link from "next/link";
 
 const CAMPUS_ZONES = [
@@ -27,30 +26,24 @@ export default function FeedPage() {
   const { user, mode } = useAuth();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Welcome Card */}
       <div
-        className={`rounded-2xl p-6 text-white shadow-xl transition-all duration-300 ${
+        className={`rounded-2xl p-6 shadow-md transition-all duration-300 ${
           mode === "buyer"
-            ? "bg-gradient-to-br from-orange-500 to-amber-500 shadow-orange-500/20"
-            : "bg-gradient-to-br from-emerald-500 to-teal-500 shadow-emerald-500/20"
+            ? "border border-sky-100 bg-gradient-to-br from-sky-50 to-cyan-50"
+            : "border border-teal-100 bg-gradient-to-br from-teal-50 to-cyan-50"
         }`}
       >
-        <p className="text-white/80 text-sm">Welcome back 👋</p>
-        <h1 className="text-2xl font-bold mt-1">{user?.name}</h1>
-        <div className="flex items-center gap-2 mt-3">
-          <Badge
-            variant="secondary"
-            className="bg-white/20 text-white border-0 hover:bg-white/30"
-          >
-            🏫 {user?.universityName}
-          </Badge>
-          <Badge
-            variant="secondary"
-            className="bg-white/20 text-white border-0 hover:bg-white/30"
-          >
-            {mode === "buyer" ? "🛒 Buyer" : "👨‍🍳 Seller"}
-          </Badge>
+        <p className="text-sm text-slate-600">Welcome back</p>
+        <h1 className="mt-1 font-heading text-3xl text-slate-900">{user?.name}</h1>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-lg border border-white/80 bg-white/75 px-3 py-2 text-sm text-slate-700">
+            {user?.universityName}
+          </div>
+          <div className="rounded-lg border border-white/80 bg-white/75 px-3 py-2 text-sm text-slate-700">
+            {mode === "buyer" ? "Buyer mode" : "Seller mode"}
+          </div>
         </div>
       </div>
 
@@ -97,17 +90,17 @@ function BuyerFeed() {
   }, [debouncedSearch, activeZone]);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Quick actions */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <QuickAction
-          emoji="🔍"
+          icon={Search}
           title="Browse Food"
           description="Find meals near you"
           href="/feed"
         />
         <QuickAction
-          emoji="📋"
+          icon={ClipboardList}
           title="My Orders"
           description="Track your orders"
           href="/orders"
@@ -115,7 +108,7 @@ function BuyerFeed() {
       </div>
 
       {/* Search & Filters */}
-      <div className="space-y-3 sticky top-[72px] z-10 bg-background/95 backdrop-blur py-2 border-b">
+      <div className="sticky top-[58px] md:top-0 z-10 space-y-3 border-b border-sky-100 bg-background/95 py-2 backdrop-blur">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
@@ -127,18 +120,17 @@ function BuyerFeed() {
         </div>
         <div className="flex overflow-x-auto pb-2 gap-2 snap-x scrollbar-hide">
           {CAMPUS_ZONES.map((zone) => (
-            <Badge
+            <button
               key={zone}
-              variant={activeZone === zone ? "default" : "secondary"}
               className={`snap-start whitespace-nowrap cursor-pointer transition-colors ${
                 activeZone === zone 
-                  ? "bg-orange-500 hover:bg-orange-600 text-white" 
-                  : "hover:bg-orange-500/10 hover:text-orange-600"
+                  ? "rounded-full bg-sky-500 px-3 py-1.5 text-sm text-white hover:bg-sky-600"
+                  : "rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600 hover:border-sky-200 hover:text-sky-700"
               }`}
               onClick={() => setActiveZone(zone)}
             >
               {zone}
-            </Badge>
+            </button>
           ))}
         </div>
       </div>
@@ -146,11 +138,13 @@ function BuyerFeed() {
       {/* Listings */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
         </div>
       ) : listings.length === 0 ? (
         <div className="text-center py-12 space-y-3">
-          <div className="text-5xl">🍕</div>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-sky-200 bg-sky-50 text-sky-700">
+            <UtensilsCrossed className="h-5 w-5" />
+          </div>
           <h3 className="font-semibold text-lg">No listings yet</h3>
           <p className="text-sm text-muted-foreground max-w-xs mx-auto">
             Food listings from your university will appear here. Check back soon!
@@ -159,7 +153,7 @@ function BuyerFeed() {
       ) : (
         <div className="space-y-3">
           <h2 className="font-semibold">Available Now</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {listings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
             ))}
@@ -194,17 +188,17 @@ function SellerFeed() {
   }, []);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Quick actions */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <QuickAction
-          emoji="➕"
+          icon={Plus}
           title="New Listing"
           description="Add a food item"
           href="/seller/listings"
         />
         <QuickAction
-          emoji="📦"
+          icon={ClipboardList}
           title="Orders"
           description="Manage orders"
           href="/seller/orders"
@@ -221,13 +215,15 @@ function SellerFeed() {
       {/* CTA */}
       {stats.active === 0 && (
         <div className="text-center py-8 space-y-3">
-          <div className="text-5xl">📦</div>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-sky-200 bg-sky-50 text-sky-700">
+            <Store className="h-5 w-5" />
+          </div>
           <h3 className="font-semibold text-lg">Start selling!</h3>
           <p className="text-sm text-muted-foreground max-w-xs mx-auto">
             Create your first listing to start selling food on campus
           </p>
           <Link href="/seller/listings">
-            <Button className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white shadow-lg shadow-emerald-500/25 mt-2">
+            <Button className="mt-2 bg-gradient-to-r from-sky-500 to-cyan-500 text-white shadow-lg shadow-sky-500/25 hover:from-sky-600 hover:to-cyan-600">
               Create First Listing
             </Button>
           </Link>
@@ -238,12 +234,12 @@ function SellerFeed() {
 }
 
 function QuickAction({
-  emoji,
+  icon: Icon,
   title,
   description,
   href,
 }: {
-  emoji: string;
+  icon: ComponentType<{ className?: string }>;
   title: string;
   description: string;
   href: string;
@@ -251,11 +247,9 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="rounded-xl border bg-card p-4 space-y-1 hover:border-orange-200 dark:hover:border-orange-800 transition-colors group"
+      className="group space-y-1 rounded-xl border border-slate-200 bg-card p-4 transition-colors hover:border-sky-200"
     >
-      <span className="text-2xl group-hover:scale-110 transition-transform inline-block">
-        {emoji}
-      </span>
+      <Icon className="inline-block h-5 w-5 text-sky-600 transition-transform group-hover:scale-105" />
       <h3 className="font-semibold text-sm">{title}</h3>
       <p className="text-xs text-muted-foreground">{description}</p>
     </Link>

@@ -1,8 +1,10 @@
 "use client";
 
 import { useAuth } from "@/lib/auth-context";
-import { AppHeader } from "@/components/app-header";
 import { BottomNav } from "@/components/bottom-nav";
+import { DesktopSideNav } from "@/components/desktop-side-nav";
+import { MobileHeader } from "@/components/mobile-header";
+import { usePathname } from "next/navigation";
 
 export default function ProtectedLayout({
   children,
@@ -10,12 +12,15 @@ export default function ProtectedLayout({
   children: React.ReactNode;
 }) {
   const { user, isLoading } = useAuth();
+  const pathname = usePathname();
+  const isFeedLikePage =
+    pathname === "/feed" || pathname.startsWith("/seller/") || pathname === "/orders";
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-orange-50/50 to-white dark:from-neutral-950 dark:to-neutral-900">
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-b from-sky-50/70 to-white">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
           <p className="text-sm text-muted-foreground">Loading...</p>
         </div>
       </div>
@@ -23,15 +28,26 @@ export default function ProtectedLayout({
   }
 
   if (!user) {
-    return null; // Proxy will redirect to sign-in
+    return null;
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-orange-50/50 to-white dark:from-neutral-950 dark:to-neutral-900">
-      <AppHeader />
-      <main className="max-w-2xl mx-auto px-4 pt-4 pb-24">
-        {children}
+    <div className="min-h-screen bg-gradient-to-b from-sky-50/70 to-white">
+      {/* Mobile-only header */}
+      <MobileHeader />
+
+      <main
+        className={`mx-auto w-full px-4 pt-5 pb-24 md:pb-5 ${
+          isFeedLikePage ? "max-w-6xl lg:px-8" : "max-w-3xl"
+        }`}
+      >
+        <div className="md:flex md:items-start md:gap-6 lg:gap-8">
+          <DesktopSideNav />
+          <div className="min-w-0 flex-1">{children}</div>
+        </div>
       </main>
+
+      {/* Mobile-only bottom nav */}
       <BottomNav />
     </div>
   );

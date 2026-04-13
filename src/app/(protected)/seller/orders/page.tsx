@@ -1,10 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { OrderCard, type OrderCardData } from "@/components/order-card";
 import { useRouter } from "next/navigation";
+import { ClipboardList } from "lucide-react";
 
 type SellerFilter =
   | "all"
@@ -117,9 +117,9 @@ export default function SellerOrdersPage() {
             size="sm"
             onClick={() => quickUpdate(order.id, "preparing")}
             disabled={isUpdating}
-            className="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs h-7"
+            className="h-7 w-full bg-sky-500 text-xs text-white hover:bg-sky-600"
           >
-            {isUpdating ? "..." : "👨‍🍳 Start Preparing"}
+            {isUpdating ? "..." : "Start Preparing"}
           </Button>
         );
       case "preparing":
@@ -128,9 +128,9 @@ export default function SellerOrdersPage() {
             size="sm"
             onClick={() => quickUpdate(order.id, "delivered")}
             disabled={isUpdating}
-            className="w-full bg-blue-500 hover:bg-blue-600 text-white text-xs h-7"
+            className="h-7 w-full bg-sky-500 text-xs text-white hover:bg-sky-600"
           >
-            {isUpdating ? "..." : "📦 Mark Delivered"}
+            {isUpdating ? "..." : "Mark Delivered"}
           </Button>
         );
       case "delivered":
@@ -139,9 +139,9 @@ export default function SellerOrdersPage() {
             size="sm"
             onClick={() => quickUpdate(order.id, "completed")}
             disabled={isUpdating}
-            className="w-full bg-green-500 hover:bg-green-600 text-white text-xs h-7"
+            className="h-7 w-full bg-sky-500 text-xs text-white hover:bg-sky-600"
           >
-            {isUpdating ? "..." : "🎉 Complete"}
+            {isUpdating ? "..." : "Complete"}
           </Button>
         );
       default:
@@ -159,10 +159,10 @@ export default function SellerOrdersPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       <div>
-        <h1 className="text-2xl font-bold">Incoming Orders</h1>
-        <p className="text-sm text-muted-foreground mt-1">
+        <h1 className="font-heading text-3xl text-slate-900">Incoming Orders</h1>
+        <p className="mt-1 text-sm text-slate-600">
           Manage and fulfill your orders
         </p>
       </div>
@@ -170,29 +170,30 @@ export default function SellerOrdersPage() {
       {/* Filters */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
         {FILTERS.map((f) => (
-          <Badge
+          <button
             key={f.key}
-            variant={filter === f.key ? "default" : "secondary"}
             className={`cursor-pointer shrink-0 px-3 py-1.5 text-xs ${
               filter === f.key
-                ? "bg-emerald-500 hover:bg-emerald-600 text-white"
-                : "hover:bg-muted"
+                ? "rounded-full bg-sky-500 text-white hover:bg-sky-600"
+                : "rounded-full border border-slate-200 bg-white text-slate-600 hover:border-sky-200"
             }`}
             onClick={() => setFilter(f.key)}
           >
             {f.label} ({f.count})
-          </Badge>
+          </button>
         ))}
       </div>
 
       {/* Content */}
       {isLoading ? (
         <div className="flex justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-4 border-sky-500 border-t-transparent" />
         </div>
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 space-y-3">
-          <div className="text-5xl">📦</div>
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-sky-200 bg-sky-50 text-sky-700">
+            <ClipboardList className="h-5 w-5" />
+          </div>
           <h3 className="font-semibold text-lg">No orders yet</h3>
           <p className="text-sm text-muted-foreground max-w-xs mx-auto">
             When buyers place orders for your listings, they will appear here.
