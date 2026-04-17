@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { Hero3D } from "@/components/hero-3d";
 import { LandingHeader } from "@/components/landing/landing-header";
 import { HeroSection } from "@/components/landing/hero-section";
 import { MetricsSection } from "@/components/landing/metrics-section";
@@ -31,6 +32,7 @@ export default function LandingPageClient() {
   return (
     <div className="relative min-h-screen overflow-hidden bg-[radial-gradient(circle_at_top,_#e0f2fe_0%,_#ffffff_42%,_#eefaff_100%)]">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <Hero3D />
         <svg
           className="absolute left-[4%] top-[8%] h-16 w-16 text-sky-200/70 sm:h-20 sm:w-20"
           viewBox="0 0 24 24"
