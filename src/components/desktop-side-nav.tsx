@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import { useNotifications } from "@/lib/notification-context";
 import { ModeToggle } from "@/components/mode-toggle";
 import {
   House,
@@ -13,6 +14,7 @@ import {
   Soup,
   Package,
   LogOut,
+  Bell,
 } from "lucide-react";
 
 interface NavItem {
@@ -24,6 +26,7 @@ interface NavItem {
 const BUYER_NAV: NavItem[] = [
   { href: "/feed", label: "Home", icon: House },
   { href: "/orders", label: "Orders", icon: ClipboardList },
+  { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/profile", label: "Profile", icon: CircleUserRound },
 ];
 
@@ -32,11 +35,13 @@ const SELLER_NAV: NavItem[] = [
   { href: "/seller/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/seller/listings", label: "Listings", icon: Soup },
   { href: "/seller/orders", label: "Orders", icon: Package },
+  { href: "/notifications", label: "Notifications", icon: Bell },
   { href: "/profile", label: "Profile", icon: CircleUserRound },
 ];
 
 export function DesktopSideNav() {
   const { user, mode, signOut } = useAuth();
+  const { unreadCount } = useNotifications();
   const pathname = usePathname();
   const router = useRouter();
   const navItems = mode === "buyer" ? BUYER_NAV : SELLER_NAV;
@@ -95,7 +100,12 @@ export function DesktopSideNav() {
                   }`}
                 >
                   <Icon className="h-4 w-4" />
-                  <span className="font-medium">{item.label}</span>
+                  <span className="font-medium flex-1">{item.label}</span>
+                  {item.href === "/notifications" && unreadCount > 0 && (
+                    <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-orange-500 px-1.5 text-[10px] font-bold text-white">
+                      {unreadCount > 99 ? "99+" : unreadCount}
+                    </span>
+                  )}
                 </Link>
               );
             })}

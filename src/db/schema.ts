@@ -100,6 +100,37 @@ export const payments = pgTable("payments", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// ─── Messages ───────────────────────────────────────────────────────────────────
+
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  orderId: integer("order_id")
+    .references(() => orders.id)
+    .notNull(),
+  senderId: integer("sender_id")
+    .references(() => users.id)
+    .notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+// ─── Notifications ──────────────────────────────────────────────────────────────
+
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .references(() => users.id)
+    .notNull(),
+  orderId: integer("order_id")
+    .references(() => orders.id)
+    .notNull(),
+  senderName: text("sender_name").notNull(),
+  listingName: text("listing_name").notNull(),
+  messagePreview: text("message_preview").notNull(),
+  isRead: boolean("is_read").notNull().default(false),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // ─── Ratings ────────────────────────────────────────────────────────────────────
 
 export const ratings = pgTable("ratings", {
@@ -126,6 +157,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   sellerOrders: many(orders, { relationName: "sellerOrders" }),
   buyerRatings: many(ratings, { relationName: "buyerRatings" }),
   sellerRatings: many(ratings, { relationName: "sellerRatings" }),
+  sentMessages: many(messages),
+  notifications: many(notifications),
 }));
 
 export const listingsRelations = relations(listings, ({ one, many }) => ({
@@ -152,6 +185,7 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
     references: [listings.id],
   }),
   payment: many(payments),
+  messages: many(messages),
 }));
 
 export const paymentsRelations = relations(payments, ({ one }) => ({
@@ -178,6 +212,28 @@ export const ratingsRelations = relations(ratings, ({ one }) => ({
   }),
 }));
 
+export const messagesRelations = relations(messages, ({ one }) => ({
+  order: one(orders, {
+    fields: [messages.orderId],
+    references: [orders.id],
+  }),
+  sender: one(users, {
+    fields: [messages.senderId],
+    references: [users.id],
+  }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
+  }),
+  order: one(orders, {
+    fields: [notifications.orderId],
+    references: [orders.id],
+  }),
+}));
+
 // ─── Types ──────────────────────────────────────────────────────────────────────
 
 export type User = typeof users.$inferSelect;
@@ -190,3 +246,7 @@ export type Payment = typeof payments.$inferSelect;
 export type NewPayment = typeof payments.$inferInsert;
 export type Rating = typeof ratings.$inferSelect;
 export type NewRating = typeof ratings.$inferInsert;
+export type Message = typeof messages.$inferSelect;
+export type NewMessage = typeof messages.$inferInsert;
+export type Notification = typeof notifications.$inferSelect;
+export type NewNotification = typeof notifications.$inferInsert;

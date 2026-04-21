@@ -4,6 +4,8 @@ import { useAuth } from "@/lib/auth-context";
 import { BottomNav } from "@/components/bottom-nav";
 import { DesktopSideNav } from "@/components/desktop-side-nav";
 import { MobileHeader } from "@/components/mobile-header";
+import { ChatNotifications } from "@/components/chat-notifications";
+import { NotificationProvider } from "@/lib/notification-context";
 import { usePathname } from "next/navigation";
 
 export default function ProtectedLayout({
@@ -32,6 +34,7 @@ export default function ProtectedLayout({
   }
 
   return (
+    <NotificationProvider>
     <div className="min-h-screen bg-gradient-to-b from-sky-50/70 to-white">
       {/* Mobile-only header */}
       <MobileHeader />
@@ -47,8 +50,12 @@ export default function ProtectedLayout({
         </div>
       </main>
 
+      {/* Global chat notification listener */}
+      <ChatNotifications />
+
       {/* Mobile-only bottom nav */}
       <BottomNav />
     </div>
+    </NotificationProvider>
   );
 }

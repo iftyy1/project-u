@@ -8,6 +8,7 @@ import { PaymentForm } from "@/components/payment-form";
 import { ReviewForm } from "@/components/review-form";
 import { RatingStars } from "@/components/rating-stars";
 import { getStatusConfig } from "@/components/order-card";
+import { OrderChat } from "@/components/order-chat";
 import Link from "next/link";
 
 interface OrderDetail {
@@ -261,6 +262,14 @@ export default function OrderDetailPage({
           <DetailRow label="Total" value={`৳${totalPrice}`} bold />
         </div>
       </div>
+
+      {/* Chat */}
+      <OrderChat
+        orderId={order.id}
+        currentUserId={user!.id}
+        currentUserName={user!.name}
+        orderStatus={order.status}
+      />
 
       {/* Payment Info */}
       {payment && (
