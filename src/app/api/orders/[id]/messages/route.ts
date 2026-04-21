@@ -102,7 +102,7 @@ export async function POST(
     // Verify the user is the buyer or seller of this order
     const [order] = await db
       .select({
-      buyerId: orders.buyerId,
+        buyerId: orders.buyerId,
         sellerId: orders.sellerId,
         status: orders.status,
         listingId: orders.listingId,

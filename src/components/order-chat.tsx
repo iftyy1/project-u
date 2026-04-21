@@ -211,7 +211,7 @@ export function OrderChat({
               const showDateSep =
                 idx === 0 ||
                 getDateKey(msg.createdAt) !==
-                  getDateKey(messages[idx - 1].createdAt);
+                getDateKey(messages[idx - 1].createdAt);
 
               // Show avatar/name for consecutive messages from same sender
               const prevMsg = messages[idx - 1];
@@ -233,14 +233,12 @@ export function OrderChat({
 
                   {/* Message bubble */}
                   <div
-                    className={`flex ${isOwn ? "justify-end" : "justify-start"} ${
-                      isNewSender ? "mt-3" : "mt-0.5"
-                    }`}
+                    className={`flex ${isOwn ? "justify-end" : "justify-start"} ${isNewSender ? "mt-3" : "mt-0.5"
+                      }`}
                   >
                     <div
-                      className={`max-w-[80%] ${
-                        isOwn ? "items-end" : "items-start"
-                      } flex flex-col`}
+                      className={`max-w-[80%] ${isOwn ? "items-end" : "items-start"
+                        } flex flex-col`}
                     >
                       {/* Sender name */}
                       {isNewSender && !isOwn && (
@@ -250,11 +248,10 @@ export function OrderChat({
                       )}
 
                       <div
-                        className={`px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${
-                          isOwn
+                        className={`px-3.5 py-2 rounded-2xl text-sm leading-relaxed ${isOwn
                             ? "bg-gradient-to-br from-orange-500 to-amber-500 text-white rounded-br-md"
                             : "bg-muted/70 dark:bg-muted text-foreground rounded-bl-md"
-                        }`}
+                          }`}
                       >
                         <p className="whitespace-pre-wrap break-words">
                           {msg.content}
@@ -263,9 +260,8 @@ export function OrderChat({
 
                       {/* Timestamp */}
                       <span
-                        className={`text-[10px] text-muted-foreground mt-0.5 ${
-                          isOwn ? "mr-1 text-right" : "ml-3"
-                        }`}
+                        className={`text-[10px] text-muted-foreground mt-0.5 ${isOwn ? "mr-1 text-right" : "ml-3"
+                          }`}
                       >
                         {formatTime(msg.createdAt)}
                       </span>
